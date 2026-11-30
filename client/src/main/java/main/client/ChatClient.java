@@ -3,6 +3,8 @@ package main.client;
 import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.drafts.Draft;
 import org.java_websocket.handshake.ServerHandshake;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.net.URI;
 
@@ -10,6 +12,13 @@ import java.net.URI;
  * User connection handler
  */
 public class ChatClient extends WebSocketClient {
+    /**
+     * abstract logging library for frontend debugging
+     */
+    private static final Logger LOGGER = LoggerFactory.getLogger(ChatClient.class.getName());
+    /**
+     * User's identification upon successful websocket connection
+     */
     private final String username;
     /**
      * Total constructor of user connection
@@ -27,6 +36,7 @@ public class ChatClient extends WebSocketClient {
      */
     @Override
     public void onOpen(ServerHandshake handshakedata) {
+        LOGGER.info("Connection established with server at {}. Sending username: {}", this.getURI(), this.username);
         this.send(username);
     }
 
@@ -51,22 +61,25 @@ public class ChatClient extends WebSocketClient {
          */
         switch (code) {
             case 1000:
-                System.out.println("Successfully disconnected.");
+                LOGGER.info("Successfully disconnected from server at {}. Code: {}, Reason: {}", this.getURI(), code, reason);
+                break;
+            case 1002:
+                LOGGER.error("Protocol error occurred. Code: {}, Reason: {}", code, reason);
                 break;
             case 1001:
-                System.out.println("Server is shutting down.");
+                LOGGER.info("Server is shutting down. Code: {}, Reason: {}", code, reason);
                 break;
             case 1008:
-                System.out.println("Connection rejected: " + reason);
+                LOGGER.warn("Connection rejected. Code: {}, Reason: {}", code, reason);
                 break;
             default:
-                System.out.println("Connection closed. Code: " + code + ", Reason: " + reason);
+                LOGGER.info("Connection closed. Code: {}, Reason: {}", code, reason);
                 break;
         }
     }
 
     @Override
     public void onError(Exception ex) {
-
+        LOGGER.error("Client-side error has occurred, see stack trace.", ex);
     }
 }
