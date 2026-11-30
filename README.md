@@ -20,5 +20,5 @@ message sending.
 
 ### Dependencies
 The project uses the following dependencies:
-- Java-WebSocket: A Java implementation of the WebSocket protocol.
-- Gradle: A build automation tool for Java projects.
+- [Java-WebSocket](https://github.com/TooTallNate/Java-WebSocket): A Java implementation of the WebSocket protocol.
+- [SLF4J](http://www.slf4j.org/): An abstracted logging library to enhance logging capabilities.

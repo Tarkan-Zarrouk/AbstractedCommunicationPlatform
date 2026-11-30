@@ -4,9 +4,12 @@ import org.java_websocket.WebSocket;
 import org.java_websocket.framing.CloseFrame;
 import org.java_websocket.handshake.ClientHandshake;
 import org.java_websocket.server.WebSocketServer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.net.InetSocketAddress;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -14,7 +17,15 @@ import java.util.Map;
  * Process incoming, outgoing, and backend server requests for the chat server
  */
 public class ChatServer extends WebSocketServer {
-    private Map<WebSocket, String> clientConnection;
+    /**
+     * abstract logging library for backend
+     */
+    private static final Logger LOGGER = LoggerFactory.getLogger(ChatServer.class.getName());
+    /**
+     * Associates a socket to a username.
+     */
+    private final Map<WebSocket, String> clientConnection;
+
     /**
      * Total constructor for ChatServer object
      * @param inetSocketAddress Container of the internet protocol address and the port number (b/w 0 - 65535)
@@ -31,6 +42,10 @@ public class ChatServer extends WebSocketServer {
      */
     @Override
     public void onOpen(WebSocket conn, ClientHandshake handshake) {
+        String hostAddress = conn.getRemoteSocketAddress().getAddress().getHostAddress();
+        int portNumber = conn.getRemoteSocketAddress().getPort();
+        String socketStatus = conn.isOpen() ? "open" : "closed";
+        LOGGER.info("Connection established at address {}, port {}, and is currently {}", hostAddress, portNumber, socketStatus);
     }
 
     /**
@@ -65,13 +80,13 @@ public class ChatServer extends WebSocketServer {
                 conn.send("Connection successfully established, welcome " + message + "!");
             }
         } else {
-            System.out.println("Register client sent: " + message);
+            LOGGER.debug("Register client sent: {}", message);
             String username = this.clientConnection.get(conn);
             String formattedMessage = "[" + username + "]: " + message;
             this.broadcast(formattedMessage);
 
         }
-        System.out.println("server received: " + message);
+        LOGGER.debug("Server received {}", message);
     }
 
     /**
@@ -81,7 +96,7 @@ public class ChatServer extends WebSocketServer {
      */
     @Override
     public void onError(WebSocket conn, Exception ex) {
-
+        LOGGER.error("Server-side error has occurred, see stack trace.", ex);
     }
 
     /**
@@ -89,6 +104,6 @@ public class ChatServer extends WebSocketServer {
      */
     @Override
     public void onStart() {
-        System.out.println("Connection established successfully on: " + LocalTime.now());
+        LOGGER.info("Connection established at {} on port {}", LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss")), this.getPort());
     }
 }
