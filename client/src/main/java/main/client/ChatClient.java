@@ -24,6 +24,7 @@ public class ChatClient extends WebSocketClient {
      * Total constructor of user connection
      * @param serverUri Address handler of the client's connection
      * @param draft Websocket protocol (new Draft_6455() allocates RFC protocol 6455 (i.e., bidirectional connection))
+     * @param username User's identification upon successful websocket connection
      */
     public ChatClient(final URI serverUri, final Draft draft, final String username) {
         super(serverUri, draft);
