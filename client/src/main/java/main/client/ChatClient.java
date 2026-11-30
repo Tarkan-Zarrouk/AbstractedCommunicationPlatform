@@ -41,7 +41,28 @@ public class ChatClient extends WebSocketClient {
 
     @Override
     public void onClose(int code, String reason, boolean remote) {
-
+        /*
+         * There's a few codes corresponding to specific reasons:
+         * 1) 1000 - normal closure, no errors whatsoever
+         * 2) 1001 - server shutdown (zoiks scoob)
+         * 3) 1002 - protocol error (something to do with the RFC websocket bidirectional communication failing => not good :( )
+         * 4) 1008 - policy violation (i.e., you register under another username)
+         * 5) 1011 - unintentional server error
+         */
+        switch (code) {
+            case 1000:
+                System.out.println("Successfully disconnected.");
+                break;
+            case 1001:
+                System.out.println("Server is shutting down.");
+                break;
+            case 1008:
+                System.out.println("Connection rejected: " + reason);
+                break;
+            default:
+                System.out.println("Connection closed. Code: " + code + ", Reason: " + reason);
+                break;
+        }
     }
 
     @Override
